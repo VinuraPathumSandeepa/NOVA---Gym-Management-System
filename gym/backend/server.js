@@ -7,7 +7,7 @@ const authRoutes = require("./src/routes/auth.routes");
 const adminRoutes = require("./src/routes/admin.routes");
 const trainerRoutes = require("./src/routes/trainer.routes");
 const memberRoutes = require("./src/routes/member.routes");
-const bookingRoutes = require("./src/routes/booking.routes");
+const bookingRoutes = require("./src/routes/booking.route");
 const schedulingRoutes = require("./src/routes/scheduling.routes");
 const tutorialRoutes = require("./src/routes/tutorial.routes");
 const reviewRoutes = require("./src/routes/review.routes");
@@ -133,14 +133,9 @@ async function shutdown(signal) {
 
 async function startServer() {
   const mongoUri = process.env.MONGO_URI;
-  const googleClientId = process.env.GOOGLE_CLIENT_ID;
 
   if (!mongoUri) {
     throw new Error("MONGO_URI is missing. Set it in backend/.env before starting the server.");
-  }
-
-  if (!googleClientId) {
-    throw new Error("GOOGLE_CLIENT_ID is missing. Set it in backend/.env before starting the server.");
   }
 
   console.log(`Connecting to MongoDB at ${formatMongoUri(mongoUri)} ...`);

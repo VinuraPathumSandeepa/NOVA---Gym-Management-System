@@ -1,10 +1,13 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Animated,
   FlatList,
   Modal,
+  Platform,
   RefreshControl,
+  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -13,6 +16,8 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle } from 'react-native-svg';
 import { AppColors } from '@/constants/theme';
 import { getAuthState } from '@/lib/auth-state';
 import {
@@ -37,14 +42,89 @@ function StarRow({ value }: { value: number }) {
   );
 }
 
+type SentimentKey = 'positive' | 'neutral' | 'negative';
+
+function RatingSentimentDonut({ summary }: { summary: ReviewSummary | null }) {
+  const [selected, setSelected] = useState<SentimentKey | null>(null);
+  const entrance = useRef(new Animated.Value(0)).current;
+  const total = summary?.totalReviews || 0;
+  const ratings = summary?.ratingBreakdown || {};
+  const groups: { key: SentimentKey; label: string; count: number; color: string }[] = [
+    { key: 'positive', label: 'Positive · 4–5 stars', count: (ratings['4'] || 0) + (ratings['5'] || 0), color: AppColors.primary },
+    { key: 'neutral', label: 'Neutral · 3 stars', count: ratings['3'] || 0, color: '#E6A122' },
+    { key: 'negative', label: 'Negative · 1–2 stars', count: (ratings['1'] || 0) + (ratings['2'] || 0), color: AppColors.error },
+  ];
+  const circumference = 2 * Math.PI * 55;
+  let progress = 0;
+
+  useEffect(() => {
+    entrance.setValue(0);
+    Animated.timing(entrance, { toValue: 1, duration: 650, useNativeDriver: true }).start();
+  }, [entrance, summary?.totalReviews, summary?.positiveCount, summary?.neutralCount, summary?.negativeCount]);
+
+  const selectedGroup = groups.find((group) => group.key === selected);
+  return (
+    <Animated.View style={[styles.chartCard, {
+      opacity: entrance,
+      transform: [{ scale: entrance.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }],
+    }]}>
+      <Text style={styles.chartTitle}>Rating-based sentiment distribution</Text>
+      <View style={styles.chartRow}>
+        <View style={styles.chartGraphic}>
+          <Svg width={156} height={156} viewBox="0 0 156 156">
+            <Circle cx={78} cy={78} r={55} fill="none" stroke="#E9F0EB" strokeWidth={18} />
+            {total > 0 && groups.map((group) => {
+              const length = (group.count / total) * circumference;
+              const offset = progress;
+              progress += length;
+              if (!group.count) return null;
+              return (
+                <Circle
+                  key={group.key}
+                  cx={78} cy={78} r={55} fill="none"
+                  stroke={group.color} strokeWidth={selected === group.key ? 22 : 18}
+                  strokeDasharray={`${Math.max(length - 3, 0)} ${circumference}`}
+                  strokeDashoffset={-offset}
+                  strokeLinecap="round"
+                  rotation={-90} origin="78, 78"
+                  onPress={() => setSelected(group.key)}
+                />
+              );
+            })}
+          </Svg>
+          <View pointerEvents="none" style={styles.chartCenter}>
+            <Text style={styles.chartCenterNumber}>{total}</Text>
+            <Text style={styles.chartCenterLabel}>reviews</Text>
+          </View>
+        </View>
+        <View style={styles.chartLegend}>
+          {groups.map((group) => (
+            <TouchableOpacity key={group.key} onPress={() => setSelected(group.key)} style={styles.chartLegendItem} accessibilityLabel={`${group.label}: ${group.count} ${group.count === 1 ? 'review' : 'reviews'}, ${total ? (group.count / total * 100).toFixed(1) : '0.0'} percent`}>
+              <View style={[styles.chartDot, { backgroundColor: group.color }]} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.chartLegendLabel, selected === group.key && styles.chartLegendSelected]}>{group.label}</Text>
+                <Text style={styles.chartLegendValue}>{group.count} · {total ? (group.count / total * 100).toFixed(1) : '0.0'}%</Text>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
+      {selectedGroup ? <Text style={styles.chartSelected}>{selectedGroup.label}: {selectedGroup.count} of {total} eligible reviews</Text> : null}
+      {!total ? <Text style={styles.chartEmpty}>No visible reviews to chart yet.</Text> : null}
+    </Animated.View>
+  );
+}
+
 export default function AdminReviewsPage() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const authState = getAuthState();
   const token = authState?.token || '';
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [summary, setSummary] = useState<ReviewSummary | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [visibility, setVisibility] = useState<Visibility>('all');
   const [replyModalVisible, setReplyModalVisible] = useState(false);
   const [selectedReview, setSelectedReview] = useState<Review | null>(null);
@@ -55,8 +135,9 @@ export default function AdminReviewsPage() {
   const [deleteReason, setDeleteReason] = useState('');
 
   const load = useCallback(async (showLoader = true) => {
-    if (!token) return;
+    if (!token) { setLoadError('Admin login is required.'); setLoading(false); return; }
     if (showLoader) setLoading(true);
+    setLoadError(null);
     try {
       const [reviewData, summaryData] = await Promise.all([
         getReviews('all', visibility, token),
@@ -65,7 +146,7 @@ export default function AdminReviewsPage() {
       setReviews(reviewData || []);
       setSummary(summaryData || null);
     } catch (error: any) {
-      Alert.alert('Error', error?.message || 'Failed to load reviews');
+      setLoadError(error?.message || 'Failed to load reviews');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -154,7 +235,7 @@ export default function AdminReviewsPage() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, Platform.OS === 'android' ? StatusBar.currentHeight || 0 : 0) + 18 }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <MaterialCommunityIcons name="arrow-left" size={22} color={AppColors.text} />
         </TouchableOpacity>
@@ -183,6 +264,13 @@ export default function AdminReviewsPage() {
                   </View>
                 ))}
               </View>
+
+              {loadError ? (
+                <TouchableOpacity style={styles.errorCard} onPress={() => load()}>
+                  <Text style={styles.errorText}>{loadError}</Text>
+                  <Text style={styles.errorRetry}>Tap to retry</Text>
+                </TouchableOpacity>
+              ) : <RatingSentimentDonut summary={summary} />}
 
               <View style={styles.bigCard}>
                 <Text style={styles.bigCardTitle}>Summary</Text>
@@ -310,6 +398,24 @@ const styles = StyleSheet.create({
   summaryCard: { flexGrow: 1, minWidth: '22%', backgroundColor: '#fff', borderRadius: 14, padding: 12, alignItems: 'center', gap: 4 },
   summaryValue: { fontSize: 20, fontWeight: '800', color: AppColors.primaryDark },
   summaryLabel: { fontSize: 11, color: AppColors.textMuted, textAlign: 'center' },
+  chartCard: { backgroundColor: '#fff', borderRadius: 16, padding: 16, gap: 12 },
+  chartTitle: { fontSize: 15, fontWeight: '800', color: AppColors.text },
+  chartRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  chartGraphic: { width: 156, height: 156, alignItems: 'center', justifyContent: 'center' },
+  chartCenter: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
+  chartCenterNumber: { fontSize: 28, fontWeight: '800', color: AppColors.text },
+  chartCenterLabel: { fontSize: 11, color: AppColors.textMuted },
+  chartLegend: { flex: 1, gap: 9 },
+  chartLegendItem: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 2 },
+  chartDot: { width: 9, height: 9, borderRadius: 5 },
+  chartLegendLabel: { fontSize: 11, color: AppColors.textSecondary, fontWeight: '700' },
+  chartLegendSelected: { color: AppColors.text },
+  chartLegendValue: { fontSize: 12, color: AppColors.textMuted, marginTop: 2 },
+  chartSelected: { fontSize: 12, color: AppColors.textSecondary, backgroundColor: AppColors.primaryLight, borderRadius: 8, padding: 8 },
+  chartEmpty: { fontSize: 12, color: AppColors.textMuted },
+  errorCard: { backgroundColor: '#fff7f7', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: AppColors.dangerLight },
+  errorText: { fontSize: 13, color: AppColors.error },
+  errorRetry: { fontSize: 12, color: AppColors.primaryDark, marginTop: 6, fontWeight: '700' },
   bigCard: { backgroundColor: '#fff', borderRadius: 16, padding: 16 },
   bigCardTitle: { fontSize: 15, fontWeight: '800', color: AppColors.text, marginBottom: 8 },
   bigCardText: { fontSize: 13, color: AppColors.textSecondary, lineHeight: 20 },
@@ -327,6 +433,9 @@ const styles = StyleSheet.create({
   meta: { fontSize: 12, color: AppColors.textMuted, marginTop: 3 },
   topic: { fontSize: 14, fontWeight: '700', color: AppColors.textSecondary },
   comment: { fontSize: 13, color: AppColors.textSecondary, lineHeight: 19 },
+  reportBox: { backgroundColor: AppColors.neutralLight, borderRadius: 12, padding: 12, gap: 4 },
+  reportTitle: { fontSize: 12, color: AppColors.text, fontWeight: '800' },
+  reportLine: { fontSize: 12, color: AppColors.textSecondary, lineHeight: 18 },
   replyBox: { backgroundColor: AppColors.primaryLight, borderRadius: 12, padding: 12 },
   replyLabel: { fontSize: 11, fontWeight: '800', color: AppColors.primaryDark, marginBottom: 4 },
   replyText: { fontSize: 13, color: AppColors.text },

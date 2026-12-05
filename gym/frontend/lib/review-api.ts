@@ -68,10 +68,13 @@ export type ReviewSummary = {
   ratingBreakdown: Record<string, number>;
   reportedCount: number;
   flaggedCount: number;
+  unresolvedCount: number;
   quickSummary: string;
   summarySource: 'rule-based' | 'gemini';
   topKeywords: string[];
   categoryBreakdown: Record<string, number>;
+  featureBreakdown: Record<string, number>;
+  recentTrend: Record<string, number>;
 };
 
 export type CreateReviewPayload = {

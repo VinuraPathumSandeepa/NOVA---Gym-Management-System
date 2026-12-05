@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Animated,
   FlatList,
   Modal,
   Platform,
@@ -322,12 +323,15 @@ export default function ReviewsScreen() {
   const authState = getAuthState();
   const token = authState?.token || '';
   const role = authState?.user?.role || 'member';
-  const userName = authState?.user?.name || authState?.user?.fullName || 'Member';
+  const userName = authState?.user?.name || (authState?.user as any)?.fullName || 'Member';
   const currentUserId = (authState?.user as any)?._id || (authState?.user as any)?.id || null;
 
   const [reviews, setReviews] = useState<Review[]>([]);
   const [myRemovedReviews, setMyRemovedReviews] = useState<Review[]>([]);
   const [summary, setSummary] = useState<ReviewSummary | null>(null);
+  const [summaryLoading, setSummaryLoading] = useState(true);
+  const [summaryError, setSummaryError] = useState(false);
+  const summaryReveal = useRef(new Animated.Value(0)).current;
   const [reviewNotifications, setReviewNotifications] = useState<ReviewNotification[]>([]);
   const [showNotifications, setShowNotifications] = useState(false);
   const [notificationBusyId, setNotificationBusyId] = useState<string | null>(null);
@@ -360,23 +364,33 @@ export default function ReviewsScreen() {
   }, [token]);
 
   const loadData = useCallback(async () => {
+    setSummaryLoading(true);
+    setSummaryError(false);
     try {
       const jobs: Promise<any>[] = [getReviews(filter, 'public', token), getReviewSummary(token)];
       if (token) {
         jobs.push(getReviews('all', 'mine', token));
       }
-      const result = await Promise.all(jobs);
-      const publicReviews = result[0] as Review[];
-      const reviewSummary = result[1] as ReviewSummary;
-      const mine = (result[2] as Review[] | undefined) || [];
-
-      setReviews(publicReviews);
-      setSummary(reviewSummary);
-      setMyRemovedReviews(mine.filter((item) => item.adminStatus === 'removed'));
+      const result = await Promise.allSettled(jobs);
+      if (result[0].status === 'fulfilled') setReviews(result[0].value as Review[]);
+      else Alert.alert('Error', 'Failed to load reviews. Pull to retry.');
+      if (result[1].status === 'fulfilled') setSummary(result[1].value as ReviewSummary);
+      else { setSummary(null); setSummaryError(true); }
+      if (result[2]?.status === 'fulfilled') {
+        setMyRemovedReviews((result[2].value as Review[]).filter((item) => item.adminStatus === 'removed'));
+      }
     } catch (e: any) {
       Alert.alert('Error', e.message);
+    } finally {
+      setSummaryLoading(false);
     }
   }, [filter, token]);
+
+  useEffect(() => {
+    if (!summary?.quickSummary) return;
+    summaryReveal.setValue(0);
+    Animated.timing(summaryReveal, { toValue: 1, duration: 500, useNativeDriver: true }).start();
+  }, [summary?.quickSummary, summaryReveal]);
 
   const refreshAll = useCallback(async () => {
     setRefreshing(true);
@@ -481,6 +495,17 @@ export default function ReviewsScreen() {
         </View>
       </View>
 
+      {!summary && summaryLoading ? (
+        <View style={[styles.summaryCard, styles.summaryLoadingCard]}>
+          <ActivityIndicator size="small" color={AppColors.primary} />
+          <Text style={styles.summaryLoadingText}>Summarizing visible reviews…</Text>
+        </View>
+      ) : null}
+      {!summary && summaryError ? (
+        <View style={styles.summaryCard}>
+          <Text style={styles.summaryLoadingText}>Review summary is unavailable. Pull to retry.</Text>
+        </View>
+      ) : null}
       {summary && (
         <View style={styles.summaryCard}>
           <View style={styles.summaryRow}>
@@ -502,7 +527,15 @@ export default function ReviewsScreen() {
               <Text style={styles.summaryStatItem}>👍 {summary.recommendationPercentage}% recommend</Text>
             </View>
           </View>
-          {summary.quickSummary ? <Text style={styles.summaryAI}>{summary.quickSummary}</Text> : null}
+          {summaryLoading ? <View style={styles.summaryBusyRow}><ActivityIndicator size="small" color={AppColors.primary} /><Text style={styles.summaryLoadingText}>Refreshing summary…</Text></View> : null}
+          {summary.quickSummary ? (
+            <Animated.View style={{ opacity: summaryReveal }}>
+              <Text style={[styles.summarySourceLabel, summary.summarySource === 'gemini' && styles.summarySourceGemini]}>
+                {summary.summarySource === 'gemini' ? 'Powered by Google Gemini' : 'Local review summary'}
+              </Text>
+              <Text style={styles.summaryAI}>{summary.quickSummary}</Text>
+            </Animated.View>
+          ) : null}
           {!!summary.categoryBreakdown && Object.keys(summary.categoryBreakdown).length > 0 ? (
             <View style={styles.categoryBreakdownWrap}>
               {Object.entries(summary.categoryBreakdown).map(([key, value]) => (
@@ -819,12 +852,22 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 3,
   },
+  summaryLoadingCard: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  summaryBusyRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
+  summaryLoadingText: { fontSize: 12, color: AppColors.textMuted },
+  summarySourceLabel: { marginTop: 12, fontSize: 11, fontWeight: '700', color: AppColors.textMuted },
+  summarySourceGemini: { color: AppColors.primaryDark },
   summaryRow: { flexDirection: 'row', gap: 16, alignItems: 'center' },
   summaryRating: { alignItems: 'center', gap: 4 },
   summaryRatingNum: { fontSize: 36, fontWeight: '800', color: AppColors.text },
   summaryTotal: { fontSize: 12, color: AppColors.textMuted, marginTop: 2 },
   summaryStats: { flex: 1, gap: 4 },
   summaryStatItem: { fontSize: 13, color: AppColors.textSecondary },
+  reviewMetaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 6 },
+  categoryBreakdownWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
+  categoryPill: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 12, backgroundColor: AppColors.primaryLight },
+  categoryPillText: { fontSize: 11, color: AppColors.primaryDark, fontWeight: '700' },
+  categoryChooser: { gap: 8, paddingVertical: 4 },
   summaryAI: {
     marginTop: 12,
     fontSize: 13,

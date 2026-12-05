@@ -64,7 +64,8 @@ const extractTopKeywords = (reviews) => {
 const buildRuleBasedSummary = (reviews, stats) => {
   if (!reviews.length) return 'No reviews have been posted yet.';
   const { recommendationPercentage, averageRating, positiveCount, neutralCount, negativeCount, totalReviews } = stats;
-  const keywords = extractTopKeywords(reviews);
+  const topicalReviews = reviews.filter((review) => !(review.flagReports || []).some((report) => report.category === 'Spam / Misleading'));
+  const keywords = extractTopKeywords(topicalReviews);
 
   let overallTone = '';
   if (averageRating >= 4.2) overallTone = 'Overall feedback is very positive.';
@@ -72,12 +73,22 @@ const buildRuleBasedSummary = (reviews, stats) => {
   else overallTone = 'Overall feedback is mixed to critical.';
 
   const topCategory = Object.entries(stats.categoryBreakdown || {}).sort((a, b) => b[1] - a[1])[0]?.[0];
+  const lowerRatedCategories = topicalReviews.filter((review) => review.rating <= 3)
+    .reduce((counts, review) => {
+      const category = review.category || 'General';
+      counts[category] = (counts[category] || 0) + 1;
+      return counts;
+    }, {});
+  const improvementArea = Object.entries(lowerRatedCategories).sort((a, b) => b[1] - a[1])[0]?.[0];
   return [
     overallTone,
     `The average rating is ${averageRating} out of 5.`,
     `${recommendationPercentage}% of reviewers recommend this gym.`,
     `Out of ${totalReviews} reviews, ${positiveCount} are positive, ${neutralCount} are neutral, and ${negativeCount} are negative.`,
     topCategory ? `The most discussed area is ${topCategory}.` : '',
+    improvementArea
+      ? `Lower-rated feedback includes ${improvementArea}.`
+      : 'No actionable improvement theme is evident in the visible reviews.',
     keywords.length ? `Commonly mentioned topics include ${keywords.slice(0, 5).join(', ')}.` : '',
   ].filter(Boolean).join(' ');
 };
@@ -191,9 +202,9 @@ const getReviewSummary = async (_req, res) => {
     const reviews = await Review.find({ adminStatus: 'visible' });
     const totalReviews = reviews.length;
     const averageRating = totalReviews === 0 ? 0 : reviews.reduce((sum, item) => sum + item.rating, 0) / totalReviews;
-    const positiveCount = reviews.filter((r) => r.sentiment === 'positive').length;
-    const neutralCount = reviews.filter((r) => r.sentiment === 'neutral').length;
-    const negativeCount = reviews.filter((r) => r.sentiment === 'negative').length;
+    const positiveCount = reviews.filter((r) => getSentimentFromRating(r.rating) === 'positive').length;
+    const neutralCount = reviews.filter((r) => getSentimentFromRating(r.rating) === 'neutral').length;
+    const negativeCount = reviews.filter((r) => getSentimentFromRating(r.rating) === 'negative').length;
     const pendingReply = reviews.filter((r) => !r.reply || !r.reply.message).length;
     const recommendedCount = reviews.filter((r) => r.recommended).length;
     const recommendationPercentage = totalReviews === 0 ? 0 : Math.round((recommendedCount / totalReviews) * 100);
