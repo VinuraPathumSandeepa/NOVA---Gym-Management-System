@@ -1,4 +1,6 @@
 import { AppColors } from '@/constants/theme';
+import { useAppearance } from '@/hooks/use-appearance';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 import {
   adminApi,
   LeaveRequestItem,
@@ -48,6 +50,8 @@ type AdminSection =
   | null;
 
 export default function AdminPage() {
+  const styles = useThemedStyles(baseStyles);
+  const { palette } = useAppearance();
   const authState = getAuthState();
   const token = authState.token;
   const user = authState.user;
@@ -983,7 +987,7 @@ export default function AdminPage() {
           <TouchableOpacity
             style={styles.actionButton}
             onPress={() => openLeaveBalanceModal(item)}
-            title="Set Leave Balance"
+            accessibilityLabel="Set Leave Balance"
           >
             <MaterialCommunityIcons name="calendar-clock" size={20} color={AppColors.primary} />
           </TouchableOpacity>
@@ -1412,6 +1416,16 @@ export default function AdminPage() {
                 <Text style={styles.managementCardSubtitle}>Moderate reviews, reply to members, and manage reported content</Text>
               </View>
               <MaterialCommunityIcons name="chevron-right" size={22} color={AppColors.textMuted} />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.managementCard} onPress={() => router.push('/(roles)/settings')} accessibilityLabel="Settings">
+              <View style={styles.managementIconWrap}>
+                <MaterialCommunityIcons name="cog-outline" size={22} color={palette.accent} />
+              </View>
+              <View style={styles.managementTextWrap}>
+                <Text style={styles.managementCardTitle}>Settings</Text>
+                <Text style={styles.managementCardSubtitle}>Appearance and preferences</Text>
+              </View>
+              <MaterialCommunityIcons name="chevron-right" size={22} color={palette.secondary} />
             </TouchableOpacity>
           </ScrollView>
         ) : null}
@@ -1944,7 +1958,7 @@ export default function AdminPage() {
                       <View style={{ alignItems: 'flex-end', gap: 8 }}>
                         <View style={styles.orderStatusBadge}>
                           <Text style={styles.orderStatusBadgeText}>
-                            {(order.status === 'shipped' ? 'DELIVERED' : order.status.toUpperCase())}
+                            {order.status.toUpperCase()}
                           </Text>
                         </View>
                         <View style={styles.orderStatusChips}>
@@ -2418,7 +2432,7 @@ export default function AdminPage() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: AppColors.white,

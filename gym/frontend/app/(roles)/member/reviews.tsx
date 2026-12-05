@@ -32,6 +32,8 @@ import {
 } from '@/lib/review-api';
 import { memberApi } from '@/lib/member-api';
 import { AppColors } from '@/constants/theme';
+import { useAppearance } from '@/hooks/use-appearance';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 const FLAG_CATEGORIES: FlagCategory[] = [
   'Inappropriate Language',
@@ -94,10 +96,12 @@ function StarRating({ value, onChange }: { value: number; onChange?: (v: number)
 }
 
 function SentimentBadge({ sentiment }: { sentiment: Review['sentiment'] }) {
+  const styles = useThemedStyles(baseStyles);
+  const { scheme } = useAppearance();
   const map = {
-    positive: { color: AppColors.primary, bg: AppColors.successLight, label: 'Positive' },
-    neutral: { color: '#856404', bg: AppColors.warningLight, label: 'Neutral' },
-    negative: { color: AppColors.error, bg: AppColors.dangerLight, label: 'Negative' },
+    positive: { color: scheme === 'dark' ? '#70E284' : AppColors.primaryDark, bg: scheme === 'dark' ? '#21452C' : AppColors.successLight, label: 'Positive' },
+    neutral: { color: scheme === 'dark' ? '#F4C568' : '#856404', bg: scheme === 'dark' ? '#45391C' : AppColors.warningLight, label: 'Neutral' },
+    negative: { color: scheme === 'dark' ? '#FF8A86' : AppColors.error, bg: scheme === 'dark' ? '#472727' : AppColors.dangerLight, label: 'Negative' },
   };
   const s = map[sentiment];
   return (
@@ -108,6 +112,7 @@ function SentimentBadge({ sentiment }: { sentiment: Review['sentiment'] }) {
 }
 
 function RemovedReviewCard({ review }: { review: Review }) {
+  const styles = useThemedStyles(baseStyles);
   return (
     <View style={[styles.card, styles.removedCard]}>
       <View style={styles.removedHeader}>
@@ -153,6 +158,8 @@ function ReviewCard({
   currentUserId?: string | null;
   onAction: () => void;
 }) {
+  const styles = useThemedStyles(baseStyles);
+  const { palette } = useAppearance();
   const [showFlag, setShowFlag] = useState(false);
   const [flagCat, setFlagCat] = useState<FlagCategory>('Other');
   const [flagNote, setFlagNote] = useState('');
@@ -299,6 +306,8 @@ ${promptText}`);
             <TextInput
               style={styles.noteInput}
               placeholder="Additional note (optional)"
+              placeholderTextColor={palette.muted}
+              selectionColor={palette.accent}
               value={flagNote}
               onChangeText={setFlagNote}
               multiline
@@ -319,6 +328,8 @@ ${promptText}`);
 }
 
 export default function ReviewsScreen() {
+  const styles = useThemedStyles(baseStyles);
+  const { palette } = useAppearance();
   const insets = useSafeAreaInsets();
   const authState = getAuthState();
   const token = authState?.token || '';
@@ -508,6 +519,10 @@ export default function ReviewsScreen() {
       ) : null}
       {summary && (
         <View style={styles.summaryCard}>
+          <View style={styles.insightHeader}>
+            <MaterialCommunityIcons name={summary.summarySource === 'gemini' ? 'creation' : 'chart-line'} size={18} color={palette.accent} />
+            <Text style={styles.insightTitle}>{summary.summarySource === 'gemini' ? 'AI Review Insights' : 'Review Insights'}</Text>
+          </View>
           <View style={styles.summaryRow}>
             <View style={styles.summaryRating}>
               <Text style={styles.summaryRatingNum}>{summary.averageRating.toFixed(1)}</Text>
@@ -529,7 +544,7 @@ export default function ReviewsScreen() {
           </View>
           {summaryLoading ? <View style={styles.summaryBusyRow}><ActivityIndicator size="small" color={AppColors.primary} /><Text style={styles.summaryLoadingText}>Refreshing summary…</Text></View> : null}
           {summary.quickSummary ? (
-            <Animated.View style={{ opacity: summaryReveal }}>
+            <Animated.View style={[styles.insightBody, summary.summarySource === 'gemini' && styles.insightGemini, { opacity: summaryReveal, transform: [{ translateY: summaryReveal.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }] }]}>
               <Text style={[styles.summarySourceLabel, summary.summarySource === 'gemini' && styles.summarySourceGemini]}>
                 {summary.summarySource === 'gemini' ? 'Powered by Google Gemini' : 'Local review summary'}
               </Text>
@@ -588,7 +603,7 @@ export default function ReviewsScreen() {
           renderItem={({ item }) => (
             <ReviewCard review={item} token={token} role={role} currentUserId={currentUserId} onAction={refreshAll} />
           )}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refreshAll} tintColor={AppColors.primary} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refreshAll} tintColor={palette.accent} colors={[palette.accent]} />}
           contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: insets.bottom + 20 }}
           ListEmptyComponent={<Text style={styles.emptyText}>No public reviews yet. Be the first!</Text>}
         />
@@ -683,6 +698,8 @@ export default function ReviewsScreen() {
               <TextInput
                 style={styles.textInput}
                 placeholder="e.g. Amazing trainers, Great equipment…"
+                placeholderTextColor={palette.muted}
+                selectionColor={palette.accent}
                 value={topic}
                 onChangeText={setTopic}
                 maxLength={60}
@@ -692,6 +709,8 @@ export default function ReviewsScreen() {
               <TextInput
                 style={[styles.textInput, { height: 100, textAlignVertical: 'top' }]}
                 placeholder="Share your experience…"
+                placeholderTextColor={palette.muted}
+                selectionColor={palette.accent}
                 value={comment}
                 onChangeText={setComment}
                 multiline
@@ -715,7 +734,7 @@ export default function ReviewsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: AppColors.background },
   header: {
     flexDirection: 'row',
@@ -852,6 +871,10 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 3,
   },
+  insightHeader: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 12 },
+  insightTitle: { fontSize: 15, fontWeight: '800', color: AppColors.text },
+  insightBody: { marginTop: 12, borderRadius: 14, borderWidth: 1, borderColor: AppColors.neutralMedium, padding: 12, backgroundColor: AppColors.neutralLight },
+  insightGemini: { borderColor: AppColors.primary, backgroundColor: AppColors.primaryLight },
   summaryLoadingCard: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   summaryBusyRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
   summaryLoadingText: { fontSize: 12, color: AppColors.textMuted },

@@ -6,6 +6,7 @@ import { memberApi, PerformanceMetrics, WorkoutCompletionQuality } from '@/lib/m
 import { AppColors } from '@/constants/theme';
 import { PageHeader, SectionHeader, PrimaryWideButton, SurfaceCard } from '@/components/ui/trainer-dashboard';
 import { WorkoutTimer, PerformanceForm } from '@/components/ui/workout-components';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 const QUALITY_OPTIONS: Array<{ key: WorkoutCompletionQuality; label: string }> = [
   { key: 'as_prescribed', label: 'As prescribed' },
@@ -15,6 +16,7 @@ const QUALITY_OPTIONS: Array<{ key: WorkoutCompletionQuality; label: string }> =
 ];
 
 export default function ActiveWorkoutPage() {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
   const { authState } = useAuth();
   const { workoutId, equipmentId, equipmentName: routeEquipmentName, equipmentCategory: routeEquipmentCategory, challengeId, challengeTitle, challengeGoalType, challengeTargetValue, challengeTargetUnit } = useLocalSearchParams();
@@ -185,7 +187,7 @@ export default function ActiveWorkoutPage() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f8f9fa' },
   contentWrap: { paddingHorizontal: 16, paddingTop: 16 },
   equipmentCard: { borderRadius: 14, backgroundColor: '#ffffff', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3, padding: 16, marginBottom: 16 },

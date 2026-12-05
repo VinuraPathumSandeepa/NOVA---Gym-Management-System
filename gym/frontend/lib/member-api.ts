@@ -275,7 +275,7 @@ function normalizeChallengesDashboard(raw: any): MemberChallengesDashboard {
 
   // Backward compatibility for old API shape: { challenges: [] }
   if (Array.isArray(raw?.challenges)) {
-    const normalized = raw.challenges.map(normalizeMemberChallenge);
+    const normalized: MemberChallenge[] = raw.challenges.map(normalizeMemberChallenge);
     const completed = normalized.filter((c) => c.status === 'completed');
     const active = normalized.filter((c) => c.status !== 'completed' && c.status !== 'upcoming' && c.status !== 'expired');
     const upcoming = normalized.filter((c) => c.status === 'upcoming');

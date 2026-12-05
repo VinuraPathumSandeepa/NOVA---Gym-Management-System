@@ -8,6 +8,7 @@ import { AppColors } from '@/constants/theme';
 import { PageHeader, SectionHeader, SurfaceCard } from '@/components/ui/trainer-dashboard';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { getImageUrl } from '@/lib/image-utils';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 const formatCurrency = (value: number) => `$${value.toFixed(2)}`;
 
@@ -24,6 +25,7 @@ const inferCategory = (product: ShopProduct) => {
 };
 
 export default function MemberShopPage() {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
   const authState = getAuthState();
   const token = authState.token;
@@ -351,7 +353,7 @@ export default function MemberShopPage() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f8f9fa' },
   loadingWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f8f9fa' },
   listContent: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 120, gap: 12 },

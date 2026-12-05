@@ -7,7 +7,7 @@ async function generateGeminiSummary({ reviews, stats }) {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey || !reviews.length) return null;
 
-  const model = process.env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash';
+  const model = process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite';
   if (!/^[a-zA-Z0-9.-]+$/.test(model)) throw new Error('Invalid Gemini model configuration.');
 
   const digest = crypto.createHash('sha256').update(JSON.stringify({
@@ -55,7 +55,7 @@ async function generateGeminiSummary({ reviews, stats }) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 512 } }),
-      signal: AbortSignal.timeout(12000),
+      signal: AbortSignal.timeout(30000),
     });
     if (!response.ok) throw new Error(`Gemini API returned HTTP ${response.status}.`);
     const data = await response.json();

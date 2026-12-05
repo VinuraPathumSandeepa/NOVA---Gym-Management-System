@@ -6,6 +6,7 @@ import { memberApi, Equipment, MemberChallenge, MemberChallengesDashboard } from
 import { AppColors } from '@/constants/theme';
 import { PageHeader, PrimaryWideButton, SectionHeader, SurfaceCard } from '@/components/ui/trainer-dashboard';
 import { EquipmentCard } from '@/components/ui/workout-components';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 const EMPTY_CHALLENGES_DASHBOARD: MemberChallengesDashboard = {
   summary: {
@@ -20,6 +21,7 @@ const EMPTY_CHALLENGES_DASHBOARD: MemberChallengesDashboard = {
 };
 
 export default function WorkoutPage() {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
   const [equipment, setEquipment] = useState<Equipment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -261,7 +263,7 @@ export default function WorkoutPage() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f8f9fa',

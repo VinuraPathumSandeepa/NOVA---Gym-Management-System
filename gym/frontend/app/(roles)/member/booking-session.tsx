@@ -21,6 +21,7 @@ import { bookingApi, BookingSlot } from '@/lib/booking-api';
 import { memberApi } from '@/lib/member-api';
 import { AppColors } from '@/constants/theme';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 type BookingStep = 'trainer-selection' | 'date-selection' | 'slot-selection' | 'confirmation';
 
@@ -33,6 +34,7 @@ interface Trainer {
 }
 
 export default function MemberBookingFlow() {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
   const { token, user } = getAuthState();
   const MAX_BOOKING_SLOTS = 4;
@@ -444,6 +446,7 @@ function PrimaryButton({
   color?: string;
   textColor?: string;
 }) {
+  const styles = useThemedStyles(baseStyles);
   return (
     <TouchableOpacity
       style={[
@@ -463,7 +466,7 @@ function PrimaryButton({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f8f9fa',

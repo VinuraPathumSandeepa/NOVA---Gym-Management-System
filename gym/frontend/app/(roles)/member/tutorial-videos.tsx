@@ -5,6 +5,7 @@ import { getAuthState } from '@/lib/auth-state';
 import { tutorialApi, TutorialCategory, TutorialVideo } from '@/lib/tutorial-api';
 import { PageHeader, SectionHeader, SurfaceCard } from '@/components/ui/trainer-dashboard';
 import { AppColors } from '@/constants/theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 function formatDuration(seconds: number) {
   const safeSeconds = Math.max(0, Math.floor(Number(seconds) || 0));
@@ -14,6 +15,7 @@ function formatDuration(seconds: number) {
 }
 
 export default function MemberTutorialVideosPage() {
+  const styles = useThemedStyles(baseStyles);
   const params = useLocalSearchParams<{ categoryId?: string; categoryName?: string }>();
   const categoryId = params.categoryId ? String(params.categoryId) : undefined;
   const categoryName = params.categoryName ? String(params.categoryName) : 'Videos';
@@ -120,7 +122,7 @@ export default function MemberTutorialVideosPage() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f2f3f5',

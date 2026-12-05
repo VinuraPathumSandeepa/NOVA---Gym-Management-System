@@ -1,6 +1,7 @@
 import { AppColors } from '@/constants/theme';
 import React from 'react';
 import { Image, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 interface AuthHeaderProps {
   title: string;
@@ -9,6 +10,7 @@ interface AuthHeaderProps {
 }
 
 export function AuthHeader({ title, subtitle, style }: AuthHeaderProps) {
+  const styles = useThemedStyles(baseStyles);
   return (
     <View style={[styles.container, style]}>
       <Image source={require('../../assets/images/logo.jpeg')} style={styles.logo} resizeMode="contain" />
@@ -18,7 +20,7 @@ export function AuthHeader({ title, subtitle, style }: AuthHeaderProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     alignItems: 'center',
     marginBottom: 40,

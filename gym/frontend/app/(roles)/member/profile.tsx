@@ -5,10 +5,14 @@ import { clearAuthState, getAuthState } from '@/lib/auth-state';
 import { memberApi, MemberProfile, MembershipUpgradeRequest } from '@/lib/member-api';
 import { PageHeader, PrimaryWideButton, SurfaceCard } from '@/components/ui/trainer-dashboard';
 import { AppColors } from '@/constants/theme';
+import { useAppearance } from '@/hooks/use-appearance';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 
 export default function MemberProfilePage() {
+  const styles = useThemedStyles(baseStyles);
+  const { palette } = useAppearance();
   const router = useRouter();
   const authState = getAuthState();
   const user = authState.user;
@@ -66,7 +70,7 @@ export default function MemberProfilePage() {
       .toUpperCase();
   }, [profile, user]);
 
-  const memberAccent = memberType === 'premium' ? ['#0f172a', '#2563eb'] : ['#111827', '#6366f1'];
+  const memberAccent: [string, string] = memberType === 'premium' ? ['#0f172a', '#2563eb'] : ['#111827', '#6366f1'];
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 100 }} showsVerticalScrollIndicator={false}>
@@ -182,6 +186,14 @@ export default function MemberProfilePage() {
           </SurfaceCard>
         )}
 
+        <SurfaceCard>
+          <TouchableOpacity onPress={() => router.push('/(roles)/settings')} accessibilityLabel="Settings" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 }}>
+            <MaterialCommunityIcons name="cog-outline" size={22} color={palette.accent} />
+            <View style={{ flex: 1 }}><Text style={styles.sectionTitle}>Settings</Text><Text style={styles.sectionText}>Appearance and preferences</Text></View>
+            <MaterialCommunityIcons name="chevron-right" size={22} color={palette.secondary} />
+          </TouchableOpacity>
+        </SurfaceCard>
+
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
           <MaterialCommunityIcons name="logout" size={20} color="#8a1f1f" />
           <Text style={styles.logoutButtonText}>Logout</Text>
@@ -200,6 +212,7 @@ function DetailRow({
   label: string;
   value: string;
 }) {
+  const styles = useThemedStyles(baseStyles);
   return (
     <View style={styles.detailRow}>
       <View style={styles.detailIconWrap}>
@@ -213,7 +226,7 @@ function DetailRow({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f3f6fb' },
   contentWrap: { paddingHorizontal: 16, paddingTop: 16, gap: 12 },
   heroCard: {

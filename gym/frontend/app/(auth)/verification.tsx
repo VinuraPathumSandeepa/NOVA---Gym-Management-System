@@ -18,10 +18,12 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 const OTP_LENGTH = 4;
 
 export default function VerificationScreen() {
+  const styles = useThemedStyles(baseStyles);
   const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(''));
   const [loading, setLoading] = useState(false);
   const [newPassword, setNewPassword] = useState('');
@@ -210,7 +212,7 @@ export default function VerificationScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   flex: {
     flex: 1,
     backgroundColor: AppColors.white,

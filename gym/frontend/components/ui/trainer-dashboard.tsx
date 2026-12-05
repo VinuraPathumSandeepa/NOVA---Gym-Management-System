@@ -2,6 +2,8 @@ import React from 'react';
 import { Animated, Platform, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppColors } from '@/constants/theme';
+import { useAppearance } from '@/hooks/use-appearance';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 import { LinearGradient } from 'expo-linear-gradient';
 function lightenHexColor(hexColor: string, amount = 0.18) {
   const normalized = hexColor.replace('#', '').trim();
@@ -30,6 +32,7 @@ export function PageHeader({
   onBack: () => void;
   rightAction?: React.ReactNode;
 }) {
+  const styles = useThemedStyles(baseStyles);
   const topInset = Platform.OS === 'android' ? (StatusBar.currentHeight || 0) : 0;
   const headerStyle = [styles.pageHeaderWrap, { paddingTop: 12 + topInset }];
 
@@ -57,6 +60,7 @@ export function SectionHeader({
   actionText?: string;
   onActionPress?: () => void;
 }) {
+  const styles = useThemedStyles(baseStyles);
   return (
     <View style={styles.sectionHeader}>
       <Text style={styles.sectionTitle}>{title}</Text>
@@ -80,12 +84,14 @@ export function StatCard({
   bg: string;
   icon?: string;
 }) {
+  const styles = useThemedStyles(baseStyles);
+  const { palette, scheme } = useAppearance();
   return (
     <LinearGradient
       colors={[bg, lightenHexColor(bg, 0.2)]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
-      style={styles.statCard}
+      style={[styles.statCard, scheme === 'dark' && { borderColor: palette.border }]}
     >
       <View style={styles.statTopRow}>
         <View style={styles.statIconBubble}>
@@ -110,6 +116,7 @@ export function ActionButton({
   onPress: () => void;
   colors?: [string, string];
 }) {
+  const styles = useThemedStyles(baseStyles);
   const scale = React.useRef(new Animated.Value(1)).current;
 
   const handlePressIn = () => {
@@ -156,6 +163,7 @@ export function InfoPill({
   text: string;
   onPress?: () => void;
 }) {
+  const styles = useThemedStyles(baseStyles);
   if (onPress) {
     return (
       <TouchableOpacity style={styles.infoPill} onPress={onPress}>
@@ -182,9 +190,11 @@ export function ListRow({
   rightText?: string;
   onPress?: () => void;
 }) {
+  const styles = useThemedStyles(baseStyles);
+  const { palette } = useAppearance();
   const body = (
     <LinearGradient
-      colors={['#ffffff', '#f5faff']}
+      colors={[palette.surface, palette.elevated]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.listRow}
@@ -215,6 +225,7 @@ export function PrimaryWideButton({
   color?: string;
   textColor?: string;
 }) {
+  const styles = useThemedStyles(baseStyles);
   const scale = React.useRef(new Animated.Value(1)).current;
 
   const handlePressIn = () => {
@@ -263,6 +274,7 @@ export function ChoiceChip({
   selected: boolean;
   onPress: () => void;
 }) {
+  const styles = useThemedStyles(baseStyles);
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -274,9 +286,11 @@ export function ChoiceChip({
 }
 
 export function SurfaceCard({ children }: { children: React.ReactNode }) {
+  const styles = useThemedStyles(baseStyles);
+  const { palette } = useAppearance();
   return (
     <LinearGradient
-      colors={['#ffffff', '#f5f9ff']}
+      colors={[palette.surface, palette.elevated] as const}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.surfaceCard}
@@ -286,7 +300,7 @@ export function SurfaceCard({ children }: { children: React.ReactNode }) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   pageHeaderWrap: {
     backgroundColor: '#ffffff',
     paddingHorizontal: 16,

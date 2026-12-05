@@ -3,8 +3,10 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppColors } from '@/constants/theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 export default function AboutUsPage() {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
   return (
     <View style={styles.container}>
@@ -25,7 +27,7 @@ export default function AboutUsPage() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: AppColors.background, padding: 20, justifyContent: 'center' },
   backBtn: { position: 'absolute', top: 18, left: 18, width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   card: { backgroundColor: '#fff', borderRadius: 20, padding: 24, alignItems: 'center' },

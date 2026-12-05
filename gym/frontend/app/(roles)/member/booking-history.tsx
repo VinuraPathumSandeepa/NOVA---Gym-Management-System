@@ -17,6 +17,7 @@ import { bookingApi } from '@/lib/booking-api';
 import { AppColors } from '@/constants/theme';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { PageHeader, SectionHeader, SurfaceCard } from '@/components/ui/trainer-dashboard';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 interface BookingRecordLocal {
   _id: string;
@@ -37,6 +38,7 @@ interface BookingRecordLocal {
 }
 
 export default function MemberBookingHistoryPage() {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
   const token = getAuthState().token;
   const [bookings, setBookings] = useState<BookingRecordLocal[]>([]);
@@ -321,7 +323,7 @@ export default function MemberBookingHistoryPage() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f8f9fa',

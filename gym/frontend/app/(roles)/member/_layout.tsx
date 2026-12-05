@@ -2,27 +2,29 @@ import React from 'react';
 import { Tabs } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppColors } from '@/constants/theme';
+import { useAppearance } from '@/hooks/use-appearance';
 
 export default function MemberTabsLayout() {
+  const { palette, scheme } = useAppearance();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: AppColors.primary,
-        tabBarInactiveTintColor: '#999999',
+        tabBarInactiveTintColor: palette.secondary,
         tabBarStyle: {
-          borderTopWidth: 0,
-          borderTopColor: 'transparent',
+          borderTopWidth: 1,
+          borderTopColor: palette.border,
           height: 68,
           paddingBottom: 10,
           paddingTop: 10,
           marginBottom: 10,
-          backgroundColor: '#ffffff',
+          backgroundColor: palette.surface,
           shadowColor: '#000',
           shadowOffset: { width: 0, height: -2 },
-          shadowOpacity: 0.08,
+          shadowOpacity: scheme === 'dark' ? 0 : 0.08,
           shadowRadius: 8,
-          elevation: 5,
+          elevation: scheme === 'dark' ? 0 : 5,
         },
         tabBarLabelStyle: {
           fontSize: 11,

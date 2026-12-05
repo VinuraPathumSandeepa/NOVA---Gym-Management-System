@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { adminApi, Trainer, TrainerCreateInput, TrainerUpdateInput } from '@/lib/admin-api';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 interface TrainerModalProps {
   visible: boolean;
@@ -33,6 +34,7 @@ export function TrainerModal({
   onClose,
   onSuccess,
 }: TrainerModalProps) {
+  const styles = useThemedStyles(baseStyles);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -278,7 +280,7 @@ export function TrainerModal({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: AppColors.white,

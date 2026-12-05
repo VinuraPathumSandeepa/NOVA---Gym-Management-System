@@ -9,8 +9,9 @@ import {
 } from 'react-native';
 import { useNotification, Notification } from '@/hooks/use-notification';
 import { AppColors } from '@/constants/theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     position: 'absolute',
     top: 0,
@@ -94,6 +95,7 @@ const styles = StyleSheet.create({
 });
 
 function NotificationItem({ notification, onDismiss }: { notification: Notification; onDismiss: () => void }) {
+  const styles = useThemedStyles(baseStyles);
   const getCardStyle = () => {
     switch (notification.type) {
       case 'success':
@@ -150,6 +152,7 @@ function NotificationItem({ notification, onDismiss }: { notification: Notificat
 }
 
 export function NotificationDisplay() {
+  const styles = useThemedStyles(baseStyles);
   const { notifications, dismiss } = useNotification();
 
   return (

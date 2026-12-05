@@ -10,6 +10,7 @@ import {
     ViewStyle,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 interface AppButtonProps {
   title: string;
@@ -30,6 +31,7 @@ export function AppButton({
   style,
   textStyle,
 }: AppButtonProps) {
+  const styles = useThemedStyles(baseStyles);
   const scale = React.useRef(new Animated.Value(1)).current;
 
   const handlePressIn = () => {
@@ -111,7 +113,7 @@ export function AppButton({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   base: {
     width: '100%',
     height: 56,

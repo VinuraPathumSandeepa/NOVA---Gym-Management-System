@@ -19,10 +19,12 @@ import { getAuthState } from '@/lib/auth-state';
 import { bookingApi, type BookingRecord } from '@/lib/booking-api';
 import { memberApi, type MemberProfile } from '@/lib/member-api';
 import { PageHeader } from '@/components/ui/trainer-dashboard';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 type TabType = 'pending-requests' | 'my-bookings';
 
 export default function MyBookingsPage() {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
   const { token } = getAuthState();
   const [activeTab, setActiveTab] = useState<TabType>('pending-requests');
@@ -291,7 +293,7 @@ export default function MyBookingsPage() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f8f9fa',

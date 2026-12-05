@@ -17,6 +17,7 @@ import { getAuthState } from '@/lib/auth-state';
 import { getWorkoutPlansForMember, type WorkoutPlan, type WorkoutPlanExercise } from '@/lib/workout-plan-api';
 import { memberApi } from '@/lib/member-api';
 import { AppColors } from '@/constants/theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 const DIFF_COLORS = {
   Beginner: { bg: AppColors.successLight, text: AppColors.primaryDark },
@@ -52,6 +53,7 @@ function statusColors(status: string) {
 }
 
 function PlanCard({ plan, onPress }: { plan: WorkoutPlan; onPress: () => void }) {
+  const styles = useThemedStyles(baseStyles);
   const diff = DIFF_COLORS[plan.difficulty] ?? DIFF_COLORS.Beginner;
   const completed = plan.exercises.filter((ex) => computeStatus(ex) === 'completed').length;
   const overdue = plan.exercises.filter((ex) => computeStatus(ex) === 'overdue').length;
@@ -90,6 +92,7 @@ function ExerciseDetail({
   onStartExercise: (exercise: WorkoutPlanExercise) => void;
   startingKey: string | null;
 }) {
+  const styles = useThemedStyles(baseStyles);
   const grouped = useMemo(() => {
     const map = new Map<string, WorkoutPlanExercise[]>();
     for (const day of WEEKDAYS) map.set(day, []);
@@ -193,6 +196,7 @@ function ExerciseDetail({
 }
 
 export default function MyWorkoutPlansScreen() {
+  const styles = useThemedStyles(baseStyles);
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const authState = getAuthState();
@@ -290,7 +294,7 @@ export default function MyWorkoutPlansScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: AppColors.background },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 14, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: AppColors.neutralMedium },
   headerTitle: { fontSize: 18, fontWeight: '700', color: AppColors.text },
@@ -342,6 +346,9 @@ const styles = StyleSheet.create({
   bestBox: { borderRadius: 12, backgroundColor: '#f8fafc', padding: 12, borderWidth: 1, borderColor: '#e5e7eb' },
   bestTitle: { fontSize: 12, fontWeight: '800', color: AppColors.text, marginBottom: 4 },
   bestText: { fontSize: 12, color: AppColors.textMuted, lineHeight: 18 },
+  suggestionBox: { borderRadius: 12, backgroundColor: AppColors.primaryLight, padding: 12, gap: 4 },
+  suggestionTitle: { fontSize: 12, fontWeight: '800', color: AppColors.primaryDark },
+  suggestionText: { fontSize: 12, color: AppColors.textSecondary, lineHeight: 18 },
   startExerciseBtn: { marginTop: 2, borderRadius: 12, backgroundColor: AppColors.primary, paddingVertical: 12, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
   startExerciseBtnText: { color: '#fff', fontWeight: '800', fontSize: 13 },
 });

@@ -10,6 +10,8 @@ import {
     View,
     ViewStyle
 } from 'react-native';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
+import { useAppearance } from '@/hooks/use-appearance';
 
 interface AppInputProps extends TextInputProps {
   label?: string;
@@ -25,6 +27,8 @@ export function AppInput({
   rightIcon,
   ...props
 }: AppInputProps) {
+  const styles = useThemedStyles(baseStyles);
+  const { palette } = useAppearance();
   const [focused, setFocused] = useState(false);
   const isSecureField = !!props.secureTextEntry;
   const [showSecureValue, setShowSecureValue] = useState(false);
@@ -42,7 +46,7 @@ export function AppInput({
       >
         <TextInput
           style={styles.input}
-          placeholderTextColor={AppColors.textMuted}
+          placeholderTextColor={palette.muted}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           {...props}
@@ -69,7 +73,7 @@ export function AppInput({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   wrapper: {
     width: '100%',
     marginBottom: 14,

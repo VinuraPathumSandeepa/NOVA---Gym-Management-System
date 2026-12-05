@@ -17,10 +17,12 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function RegisterScreen() {
+  const styles = useThemedStyles(baseStyles);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -141,7 +143,7 @@ export default function RegisterScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   flex: {
     flex: 1,
     backgroundColor: AppColors.white,

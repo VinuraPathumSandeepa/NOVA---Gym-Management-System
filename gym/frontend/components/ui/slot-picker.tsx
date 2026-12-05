@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppColors } from '@/constants/theme';
 import { bookingApi, BookingSlot } from '@/lib/booking-api';
 import { SurfaceCard } from './trainer-dashboard';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 interface SlotPickerProps {
   trainerId: string;
@@ -14,6 +15,7 @@ interface SlotPickerProps {
 }
 
 export function SlotPicker({ trainerId, trainerName, date, token, onSlotSelected }: SlotPickerProps) {
+  const styles = useThemedStyles(baseStyles);
   const [slots, setSlots] = useState<BookingSlot[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<BookingSlot | null>(null);
@@ -101,7 +103,7 @@ export function SlotPicker({ trainerId, trainerName, date, token, onSlotSelected
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     gap: 12,
   },

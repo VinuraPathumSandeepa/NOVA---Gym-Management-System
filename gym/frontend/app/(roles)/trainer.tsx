@@ -3,10 +3,14 @@ import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, Toucha
 import { router } from 'expo-router';
 import { PageHeader, SectionHeader, StatCard, SurfaceCard } from '@/components/ui/trainer-dashboard';
 import { AppColors } from '@/constants/theme';
+import { useAppearance } from '@/hooks/use-appearance';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 import { clearAuthState, getAuthState } from '@/lib/auth-state';
 import { getMembers, getTrainerAnalytics, type MemberSummary, type TrainerAnalytics } from '@/lib/member-plans-api';
 
 export default function TrainerDashboard() {
+  const styles = useThemedStyles(baseStyles);
+  const { palette } = useAppearance();
   const [analytics, setAnalytics] = useState<TrainerAnalytics | null>(null);
   const [members, setMembers] = useState<MemberSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -47,10 +51,13 @@ export default function TrainerDashboard() {
     <ScrollView
       style={styles.page}
       contentContainerStyle={styles.content}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} tintColor={palette.accent} colors={[palette.accent]} />}
     >
       <PageHeader title="Trainer Dashboard" subtitle={user?.name || user?.email || 'Trainer'} onBack={logout}
-        rightAction={<TouchableOpacity onPress={logout}><Text style={styles.logout}>Logout</Text></TouchableOpacity>} />
+        rightAction={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+          <TouchableOpacity onPress={() => router.push('/(roles)/settings')} accessibilityLabel="Settings"><Text style={styles.logout}>Settings</Text></TouchableOpacity>
+          <TouchableOpacity onPress={logout}><Text style={styles.logout}>Logout</Text></TouchableOpacity>
+        </View>} />
       {loading ? <ActivityIndicator color={AppColors.primary} style={styles.loading} /> : null}
       {error ? <SurfaceCard><Text style={styles.error}>{error}</Text><TouchableOpacity onPress={load}><Text style={styles.retry}>Retry</Text></TouchableOpacity></SurfaceCard> : null}
       {analytics ? (
@@ -92,7 +99,7 @@ export default function TrainerDashboard() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   page: { flex: 1, backgroundColor: AppColors.background },
   content: { paddingBottom: 32 },
   loading: { margin: 24 },

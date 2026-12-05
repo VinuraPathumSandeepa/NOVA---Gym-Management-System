@@ -15,12 +15,14 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 type Method = 'email' | 'phone';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function ForgotPasswordScreen() {
+  const styles = useThemedStyles(baseStyles);
   const [method, setMethod] = useState<Method>('email');
   const [value, setValue] = useState('');
   const [loading, setLoading] = useState(false);
@@ -111,7 +113,7 @@ export default function ForgotPasswordScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   flex: {
     flex: 1,
     backgroundColor: AppColors.white,

@@ -19,6 +19,8 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { AppColors } from '@/constants/theme';
+import { useAppearance } from '@/hooks/use-appearance';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 import { getAuthState } from '@/lib/auth-state';
 import {
   deleteReview,
@@ -45,6 +47,8 @@ function StarRow({ value }: { value: number }) {
 type SentimentKey = 'positive' | 'neutral' | 'negative';
 
 function RatingSentimentDonut({ summary }: { summary: ReviewSummary | null }) {
+  const styles = useThemedStyles(baseStyles);
+  const { palette } = useAppearance();
   const [selected, setSelected] = useState<SentimentKey | null>(null);
   const entrance = useRef(new Animated.Value(0)).current;
   const total = summary?.totalReviews || 0;
@@ -72,7 +76,7 @@ function RatingSentimentDonut({ summary }: { summary: ReviewSummary | null }) {
       <View style={styles.chartRow}>
         <View style={styles.chartGraphic}>
           <Svg width={156} height={156} viewBox="0 0 156 156">
-            <Circle cx={78} cy={78} r={55} fill="none" stroke="#E9F0EB" strokeWidth={18} />
+            <Circle cx={78} cy={78} r={55} fill="none" stroke={palette.border} strokeWidth={18} />
             {total > 0 && groups.map((group) => {
               const length = (group.count / total) * circumference;
               const offset = progress;
@@ -116,6 +120,8 @@ function RatingSentimentDonut({ summary }: { summary: ReviewSummary | null }) {
 }
 
 export default function AdminReviewsPage() {
+  const styles = useThemedStyles(baseStyles);
+  const { palette } = useAppearance();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const authState = getAuthState();
@@ -237,7 +243,7 @@ export default function AdminReviewsPage() {
     <View style={styles.container}>
       <View style={[styles.header, { paddingTop: Math.max(insets.top, Platform.OS === 'android' ? StatusBar.currentHeight || 0 : 0) + 18 }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <MaterialCommunityIcons name="arrow-left" size={22} color={AppColors.text} />
+          <MaterialCommunityIcons name="arrow-left" size={22} color={palette.text} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>Ratings & Reviews</Text>
@@ -251,7 +257,7 @@ export default function AdminReviewsPage() {
         <FlatList
           data={filteredReviews}
           keyExtractor={(item) => item._id}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[AppColors.primary]} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[palette.accent]} tintColor={palette.accent} />}
           contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 36 }}
           ListHeaderComponent={
             <View style={{ gap: 12, marginBottom: 8 }}>
@@ -273,7 +279,8 @@ export default function AdminReviewsPage() {
               ) : <RatingSentimentDonut summary={summary} />}
 
               <View style={styles.bigCard}>
-                <Text style={styles.bigCardTitle}>Summary</Text>
+                <Text style={styles.bigCardTitle}>Review Insights</Text>
+                <Text style={styles.bigCardSub}>{summary?.summarySource === 'gemini' ? 'Powered by Google Gemini' : 'Local review summary'}</Text>
                 <Text style={styles.bigCardText}>{summary?.quickSummary || 'No summary available yet.'}</Text>
                 <Text style={styles.bigCardSub}>Positive {summary?.positiveCount || 0} · Neutral {summary?.neutralCount || 0} · Negative {summary?.negativeCount || 0}</Text>
                 {!!summary?.categoryBreakdown && Object.keys(summary.categoryBreakdown).length > 0 ? (
@@ -292,7 +299,7 @@ export default function AdminReviewsPage() {
                 ) : null}
               </View>
 
-              <TextInput style={styles.input} value={search} onChangeText={setSearch} placeholder="Search by member, topic, or review text" />
+              <TextInput style={styles.input} value={search} onChangeText={setSearch} placeholder="Search by member, topic, or review text" placeholderTextColor={palette.muted} selectionColor={palette.accent} />
 
               <View style={styles.filterRow}>
                 {([
@@ -366,7 +373,7 @@ export default function AdminReviewsPage() {
       <Modal visible={replyModalVisible} transparent animationType="slide" onRequestClose={() => setReplyModalVisible(false)}>
         <View style={styles.modalOverlay}><View style={styles.modalCard}>
           <Text style={styles.modalTitle}>Reply to Review</Text>
-          <TextInput style={[styles.input, styles.textarea]} value={replyMessage} onChangeText={setReplyMessage} placeholder="Write your reply" multiline />
+          <TextInput style={[styles.input, styles.textarea]} value={replyMessage} onChangeText={setReplyMessage} placeholder="Write your reply" placeholderTextColor={palette.muted} multiline />
           <View style={styles.modalActions}>
             <TouchableOpacity style={styles.secondaryBtn} onPress={() => setReplyModalVisible(false)}><Text style={styles.secondaryBtnText}>Cancel</Text></TouchableOpacity>
             <TouchableOpacity style={styles.primaryBtn} onPress={handleReply} disabled={busyId === selectedReview?._id}><Text style={styles.primaryBtnText}>{busyId === selectedReview?._id ? 'Saving...' : 'Save Reply'}</Text></TouchableOpacity>
@@ -377,7 +384,7 @@ export default function AdminReviewsPage() {
       <Modal visible={deleteModalVisible} transparent animationType="slide" onRequestClose={() => setDeleteModalVisible(false)}>
         <View style={styles.modalOverlay}><View style={styles.modalCard}>
           <Text style={styles.modalTitle}>Remove Review</Text>
-          <TextInput style={[styles.input, styles.textarea]} value={deleteReason} onChangeText={setDeleteReason} placeholder="Optional reason shown to the member" multiline />
+          <TextInput style={[styles.input, styles.textarea]} value={deleteReason} onChangeText={setDeleteReason} placeholder="Optional reason shown to the member" placeholderTextColor={palette.muted} multiline />
           <View style={styles.modalActions}>
             <TouchableOpacity style={styles.secondaryBtn} onPress={() => setDeleteModalVisible(false)}><Text style={styles.secondaryBtnText}>Cancel</Text></TouchableOpacity>
             <TouchableOpacity style={[styles.primaryBtn, styles.dangerBtn]} onPress={handleDelete} disabled={busyId === selectedReview?._id}><Text style={styles.primaryBtnText}>{busyId === selectedReview?._id ? 'Removing...' : 'Remove Review'}</Text></TouchableOpacity>
@@ -388,7 +395,7 @@ export default function AdminReviewsPage() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: AppColors.background },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 18, paddingBottom: 14, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: AppColors.neutralMedium, gap: 12 },
   backBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },

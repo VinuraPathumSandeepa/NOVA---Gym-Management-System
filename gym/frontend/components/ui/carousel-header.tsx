@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, FlatList, StyleSheet, Text, TouchableOpacity, View, Dimensions, ScrollView, Image, ImageBackground } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppColors } from '@/constants/theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -79,6 +80,7 @@ export function CarouselHeader({
   autoScrollInterval = 5000,
   onSlidePress,
 }: CarouselHeaderProps) {
+  const styles = useThemedStyles(baseStyles);
   const [activeIndex, setActiveIndex] = React.useState(0);
   const scrollViewRef = useRef<ScrollView>(null);
   const scrollPosition = useRef(0);
@@ -162,6 +164,7 @@ const PAGE_WIDTH = SCREEN_WIDTH;
 const SLIDE_WIDTH = SCREEN_WIDTH - 32;
 
 function CarouselSlide({ slide, onPress }: { slide: CarouselSlide; onPress?: (slide: CarouselSlide) => void }) {
+  const styles = useThemedStyles(baseStyles);
   const hasImage = Boolean(slide.image);
 
   return (
@@ -202,7 +205,7 @@ function CarouselSlide({ slide, onPress }: { slide: CarouselSlide; onPress?: (sl
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   carouselContainer: {
     paddingTop: 28,
     paddingHorizontal: 16,

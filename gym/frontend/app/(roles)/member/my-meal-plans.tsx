@@ -26,10 +26,12 @@ import {
   type MealSlot,
 } from '@/lib/meal-plan-api';
 import { AppColors } from '@/constants/theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 const todayKey = () => new Date().toISOString().slice(0, 10);
 
 function MacroBadge({ label, value, color }: { label: string; value: number; color: string }) {
+  const styles = useThemedStyles(baseStyles);
   return (
     <View style={[styles.macroBadge, { backgroundColor: color + '22' }]}>
       <Text style={[styles.macroNum, { color }]}>{value}g</Text>
@@ -39,6 +41,7 @@ function MacroBadge({ label, value, color }: { label: string; value: number; col
 }
 
 function StatusPill({ status, active, onPress }: { status: MealCompletionStatus; active: boolean; onPress: () => void }) {
+  const styles = useThemedStyles(baseStyles);
   const map = {
     completed: { label: 'Done', bg: '#dcfce7', color: '#166534' },
     partial: { label: 'Partial', bg: '#fef3c7', color: '#92400e' },
@@ -66,6 +69,7 @@ function MealSlotCard({
   substitutions?: Record<string, FoodSubstitution[]>;
   substitutionStrategy: 'balanced' | 'high-protein' | 'budget' | 'local';
 }) {
+  const styles = useThemedStyles(baseStyles);
   const totalCals = slot.foods.reduce((sum, f) => sum + (f.calories || 0), 0);
   const totalProtein = slot.foods.reduce((sum, f) => sum + (f.protein || 0), 0);
   const totalCarbs = slot.foods.reduce((sum, f) => sum + (f.carbs || 0), 0);
@@ -122,6 +126,7 @@ function MealSlotCard({
 }
 
 function PlanCard({ plan, adherence, onPress }: { plan: MealPlan; adherence?: number; onPress: () => void }) {
+  const styles = useThemedStyles(baseStyles);
   const totalDailyCals = plan.meals.reduce((sum, slot) => sum + slot.foods.reduce((s, f) => s + (f.calories || 0), 0), 0);
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.8}>
@@ -148,6 +153,7 @@ function PlanCard({ plan, adherence, onPress }: { plan: MealPlan; adherence?: nu
 }
 
 function PlanDetail({ plan, token }: { plan: MealPlan; token: string }) {
+  const styles = useThemedStyles(baseStyles);
   const [summary, setSummary] = useState<MealPlanProgressSummary | null>(null);
   const [busyMeal, setBusyMeal] = useState<string | null>(null);
   const [substitutions, setSubstitutions] = useState<Record<string, FoodSubstitution[]>>({});
@@ -239,6 +245,7 @@ function PlanDetail({ plan, token }: { plan: MealPlan; token: string }) {
 }
 
 export default function MyMealPlansScreen() {
+  const styles = useThemedStyles(baseStyles);
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const authState = getAuthState();
@@ -308,7 +315,7 @@ export default function MyMealPlansScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: AppColors.background },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 14, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: AppColors.neutralMedium },
   headerTitle: { fontSize: 18, fontWeight: '700', color: AppColors.text },
@@ -352,6 +359,10 @@ const styles = StyleSheet.create({
   foodRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
   foodName: { flex: 1, fontSize: 13, color: AppColors.text },
   foodServing: { fontSize: 12, color: AppColors.textMuted },
+  subsBtn: { marginTop: 5, alignSelf: 'flex-start', paddingVertical: 5, paddingHorizontal: 9, borderRadius: 10, backgroundColor: AppColors.primaryLight },
+  subsBtnText: { color: AppColors.primaryDark, fontSize: 11, fontWeight: '700' },
+  subsWrap: { marginTop: 5, marginBottom: 8, padding: 9, borderRadius: 10, backgroundColor: AppColors.neutralLight, gap: 4 },
+  subsText: { color: AppColors.textSecondary, fontSize: 11, lineHeight: 16 },
   macroRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
   macroBadge: { flex: 1, borderRadius: 8, padding: 6, alignItems: 'center' },
   macroNum: { fontSize: 14, fontWeight: '700' },

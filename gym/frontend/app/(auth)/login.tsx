@@ -23,6 +23,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 type UserRole = 'admin' | 'trainer' | 'member';
@@ -34,6 +35,7 @@ const ROLE_OPTIONS: Array<{ label: string; value: UserRole }> = [
 ];
 
 export default function LoginScreen() {
+  const styles = useThemedStyles(baseStyles);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [selectedRole, setSelectedRole] = useState<UserRole>('member');
@@ -259,7 +261,7 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   flex: {
     flex: 1,
     backgroundColor: AppColors.white,

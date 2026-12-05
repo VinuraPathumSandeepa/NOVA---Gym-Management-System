@@ -5,8 +5,10 @@ import { getAuthState } from '@/lib/auth-state';
 import { tutorialApi, TutorialCategory, TutorialVideo } from '@/lib/tutorial-api';
 import { PageHeader, SectionHeader, SurfaceCard } from '@/components/ui/trainer-dashboard';
 import { AppColors } from '@/constants/theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 export default function AdminTutorialsPage() {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [savingCategory, setSavingCategory] = useState(false);
@@ -332,7 +334,7 @@ export default function AdminTutorialsPage() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f2f3f5',

@@ -4,6 +4,7 @@ import { AppColors } from '@/constants/theme';
 import { Equipment, PerformanceMetrics } from '@/lib/member-api';
 import { LinearGradient } from 'expo-linear-gradient';
 import { getImageUrl } from '@/lib/image-utils';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 export function EquipmentCard({
   equipment,
@@ -14,6 +15,7 @@ export function EquipmentCard({
   onPress: () => void;
   loading?: boolean;
 }) {
+  const styles = useThemedStyles(baseStyles);
   const scale = React.useRef(new Animated.Value(1)).current;
 
   const handlePressIn = () => {
@@ -110,6 +112,7 @@ export function WorkoutTimer({
   onResume: () => void;
   onStop: () => void;
 }) {
+  const styles = useThemedStyles(baseStyles);
   const formatTime = (seconds: number) => {
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
@@ -153,6 +156,7 @@ function GradientTimerButton({
   colors: [string, string];
   onPress: () => void;
 }) {
+  const styles = useThemedStyles(baseStyles);
   const scale = React.useRef(new Animated.Value(1)).current;
 
   const handlePressIn = () => {
@@ -193,6 +197,7 @@ export function PerformanceForm({
   initialMetrics?: Partial<PerformanceMetrics>;
   onMetricsChange: (metrics: Partial<PerformanceMetrics>) => void;
 }) {
+  const styles = useThemedStyles(baseStyles);
   const [metrics, setMetrics] = useState<Partial<PerformanceMetrics>>(initialMetrics || { notes: '' });
 
   const handleChange = (key: keyof PerformanceMetrics, value: any) => {
@@ -303,6 +308,7 @@ export function StatsCard({
   unit?: string;
   icon?: string;
 }) {
+  const styles = useThemedStyles(baseStyles);
   return (
     <View style={styles.statsCard}>
       {icon ? <Text style={styles.statsIcon}>{icon}</Text> : null}
@@ -313,7 +319,7 @@ export function StatsCard({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   equipmentCard: {
     borderRadius: 14,
     borderWidth: 0,

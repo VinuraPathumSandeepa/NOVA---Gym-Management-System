@@ -8,10 +8,12 @@ import { memberApi } from '@/lib/member-api';
 import { useShopCart } from '@/lib/shop-cart';
 import { PageHeader, SurfaceCard } from '@/components/ui/trainer-dashboard';
 import { getImageUrl } from '@/lib/image-utils';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 const formatCurrency = (value: number) => `$${value.toFixed(2)}`;
 
 export default function MemberShopCartPage() {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
   const token = getAuthState().token;
   const [checkingOut, setCheckingOut] = useState(false);
@@ -129,7 +131,7 @@ export default function MemberShopCartPage() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f8fafc',

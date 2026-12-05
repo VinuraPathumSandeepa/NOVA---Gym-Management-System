@@ -7,10 +7,12 @@ import { memberApi, ShopProduct } from '@/lib/member-api';
 import { useShopCart } from '@/lib/shop-cart';
 import { PageHeader } from '@/components/ui/trainer-dashboard';
 import { getImageUrl } from '@/lib/image-utils';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 const formatCurrency = (value: number) => `$${value.toFixed(2)}`;
 
 export default function ProductDetailPage() {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
   const { productId } = useLocalSearchParams<{ productId?: string }>();
   const token = getAuthState().token;
@@ -165,7 +167,7 @@ export default function ProductDetailPage() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f8fafc' },
   loadingWrap: {
     flex: 1,

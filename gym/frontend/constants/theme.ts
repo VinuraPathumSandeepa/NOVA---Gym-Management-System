@@ -5,21 +5,21 @@
 
 import { Platform } from 'react-native';
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+const tintColorLight = '#2ECC40';
+const tintColorDark = '#49D55D';
 
 export const Colors = {
   light: {
-    text: '#11181C',
-    background: '#fff',
+    text: '#18251C',
+    background: '#F0F4F1',
     tint: tintColorLight,
     icon: '#687076',
     tabIconDefault: '#687076',
     tabIconSelected: tintColorLight,
   },
   dark: {
-    text: '#ECEDEE',
-    background: '#151718',
+    text: '#F0F5F1',
+    background: '#101713',
     tint: tintColorDark,
     icon: '#9BA1A6',
     tabIconDefault: '#9BA1A6',
@@ -35,8 +35,8 @@ export const AppColors = {
   primaryGradientEnd: '#1db33c',
   white: '#FFFFFF',
   black: '#000000',
-  text: '#1a1a1a',
-  textSecondary: '#666666',
+  text: '#18251C',
+  textSecondary: '#596B60',
   textMuted: '#999999',
   inputBg: '#f0faf2',
   inputBorder: '#2ECC40',
@@ -49,17 +49,18 @@ export const AppColors = {
   accent3: '#FFE66D',
   accent4: '#95E1D3',
   neutralLight: '#f8f9fa',
-  neutralMedium: '#e9ecef',
+  neutralMedium: '#D9E4DC',
+  neutral: '#D9E4DC',
   neutralDark: '#495057',
   successLight: '#d4edda',
   warningLight: '#fff3cd',
   dangerLight: '#f8d7da',
   // Material Design 3 colors
-  background: '#FAFAFA',
+  background: '#F0F4F1',
   primaryContainer: '#e8f8eb',
   onPrimaryContainer: '#1a9e2e',
-  onSurface: '#1a1a1a',
-  onSurfaceVariant: '#666666',
+  onSurface: '#18251C',
+  onSurfaceVariant: '#596B60',
   surfaceContainer: '#f0faf2',
   surface: '#FFFFFF',
   gold: '#FFC107',

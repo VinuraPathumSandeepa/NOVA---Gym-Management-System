@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { clearAuthState } from '@/lib/auth-state';
 import { memberApi, MemberProfile, MemberSession, MonthlyProgress, TrainerAvailability, WorkoutStats, MembershipUpgradeRequest, MemberLeaderboardEntry } from '@/lib/member-api';
 import { AppColors } from '@/constants/theme';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ListRow, PrimaryWideButton, SectionHeader, SurfaceCard } from '@/components/ui/trainer-dashboard';
 import { CarouselHeader, CarouselSlide } from '@/components/ui/carousel-header';
@@ -28,6 +29,7 @@ const addHour = (time: string) => {
 type SparkPoint = { label: string; value: number };
 
 const Sparkline = ({ points }: { points: SparkPoint[] }) => {
+  const styles = useThemedStyles(baseStyles);
   const width = 260;
   const height = 80;
   const max = Math.max(1, ...points.map((p) => p.value));
@@ -105,6 +107,7 @@ const QuickActionButton = ({
   onPress: () => void;
   colors?: [string, string];
 }) => {
+  const styles = useThemedStyles(baseStyles);
   const safeColors: [string, string] = Array.isArray(colors) && colors.length >= 2 ? colors : ['#16A34A', '#34D399'];
   const scale = React.useRef(new Animated.Value(1)).current;
 
@@ -160,6 +163,7 @@ const QuickActionButton = ({
 };
 
 export default function MemberHomePage() {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
   const { authState, clearAuthState } = useAuth();
   const token = authState.token;
@@ -398,7 +402,7 @@ export default function MemberHomePage() {
             iconName="calendar-plus"
             label="Book Session"
             subtitle="Schedule your workout"
-            onPress={() => router.push('/(roles)/member/book-session')}
+            onPress={() => router.push('/(roles)/member/booking-session')}
             colors={['#16A34A', '#34D399']}
           />
           <QuickActionButton
@@ -521,7 +525,7 @@ export default function MemberHomePage() {
         <View style={{ marginTop: 12 }}>
           <PrimaryWideButton
             text="VIEW ALL SESSIONS"
-            onPress={() => router.push('/(roles)/member/sessions')}
+            onPress={() => router.push('/(roles)/member/my-bookings')}
             color="#0369a1"
             textColor="#ffffff"
           />
@@ -641,7 +645,7 @@ export default function MemberHomePage() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f8f9fa',
@@ -1145,14 +1149,6 @@ const styles = StyleSheet.create({
     color: AppColors.text,
     fontWeight: '700',
     marginTop: 2,
-  },
-  mealRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  mealMacroText: {
-    color: AppColors.textSecondary,
-    fontWeight: '700',
   },
   feedbackInput: {
     borderWidth: 1,

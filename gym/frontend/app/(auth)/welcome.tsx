@@ -9,8 +9,10 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 export default function WelcomeScreen() {
+  const styles = useThemedStyles(baseStyles);
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
@@ -45,7 +47,7 @@ export default function WelcomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: AppColors.primary,

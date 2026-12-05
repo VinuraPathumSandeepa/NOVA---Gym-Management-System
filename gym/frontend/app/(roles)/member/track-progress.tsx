@@ -6,6 +6,7 @@ import { memberApi, MonthlyProgress, WorkoutStats } from '@/lib/member-api';
 import { AppColors } from '@/constants/theme';
 import { PageHeader, SectionHeader, SurfaceCard } from '@/components/ui/trainer-dashboard';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 type TrendPoint = {
   label: string;
@@ -31,6 +32,7 @@ function BarChart({
   keyName: 'workouts' | 'minutes';
   color: string;
 }) {
+  const styles = useThemedStyles(baseStyles);
   const max = Math.max(1, ...points.map((p) => p[keyName]));
 
   return (
@@ -58,6 +60,7 @@ function BarChart({
 }
 
 function DailyLineChart({ points }: { points: DailyPoint[] }) {
+  const styles = useThemedStyles(baseStyles);
   const max = Math.max(1, ...points.map((p) => p.count));
 
   return (
@@ -86,6 +89,7 @@ function DailyLineChart({ points }: { points: DailyPoint[] }) {
 }
 
 function GoalRing({ completed, target }: { completed: number; target: number }) {
+  const styles = useThemedStyles(baseStyles);
   const safeTarget = Math.max(1, target);
   const percent = Math.min(100, Math.round((completed / safeTarget) * 100));
   const remaining = Math.max(0, safeTarget - completed);
@@ -108,6 +112,7 @@ function GoalRing({ completed, target }: { completed: number; target: number }) 
 }
 
 export default function TrackProgressPage() {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -293,7 +298,7 @@ export default function TrackProgressPage() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f8f9fa',

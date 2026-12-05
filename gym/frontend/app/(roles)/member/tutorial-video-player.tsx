@@ -7,6 +7,7 @@ import { getAuthState } from '@/lib/auth-state';
 import { tutorialApi, TutorialCategory, TutorialVideo } from '@/lib/tutorial-api';
 import { AppColors } from '@/constants/theme';
 import { PageHeader, SurfaceCard } from '@/components/ui/trainer-dashboard';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 const PLAYER_PROGRESS_SYNC_SECONDS = 6;
 
@@ -44,6 +45,7 @@ function extractYoutubeVideoId(url: string) {
 }
 
 export default function MemberTutorialVideoPlayerPage() {
+  const styles = useThemedStyles(baseStyles);
   const params = useLocalSearchParams<{ videoId?: string; categoryId?: string; categoryName?: string }>();
   const videoId = params.videoId ? String(params.videoId) : '';
   const categoryId = params.categoryId ? String(params.categoryId) : '';
@@ -294,7 +296,7 @@ export default function MemberTutorialVideoPlayerPage() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f2f3f5',

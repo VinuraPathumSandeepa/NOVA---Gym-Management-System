@@ -10,6 +10,7 @@ import {
   SurfaceCard,
 } from '@/components/ui/trainer-dashboard';
 import { StatsCard } from '@/components/ui/workout-components';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 function formatDate(dateString: string) {
   const date = new Date(dateString);
@@ -39,6 +40,7 @@ function formatDurationWithSeconds(durationSeconds?: number, durationMinutes?: n
 }
 
 export default function WorkoutHistoryPage() {
+  const styles = useThemedStyles(baseStyles);
   const router = useRouter();
   const [workouts, setWorkouts] = useState<WorkoutSession[]>([]);
   const [stats, setStats] = useState<WorkoutStats | null>(null);
@@ -200,7 +202,7 @@ export default function WorkoutHistoryPage() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f8f9fa',

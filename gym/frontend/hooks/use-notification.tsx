@@ -36,10 +36,10 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
     setNotifications(prev => [...prev, fullNotification]);
 
-    if (fullNotification.duration > 0) {
+    if ((fullNotification.duration ?? 0) > 0) {
       setTimeout(() => {
         dismiss(id);
-      }, fullNotification.duration);
+      }, fullNotification.duration ?? 0);
     }
   }, []);
 

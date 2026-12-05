@@ -1,6 +1,7 @@
 import { AppColors } from '@/constants/theme';
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { useThemedStyles } from '@/hooks/use-themed-styles';
 
 interface SocialButtonProps {
   onPress: () => void;
@@ -9,6 +10,7 @@ interface SocialButtonProps {
 }
 
 export function GoogleButton({ onPress, disabled = false, loading = false }: SocialButtonProps) {
+  const styles = useThemedStyles(baseStyles);
   const isDisabled = disabled || loading;
 
   return (
@@ -25,7 +27,7 @@ export function GoogleButton({ onPress, disabled = false, loading = false }: Soc
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   button: {
     flexDirection: 'row',
     alignItems: 'center',

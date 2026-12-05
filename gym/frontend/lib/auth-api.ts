@@ -6,11 +6,13 @@ type ApiOptions = {
 
 export type AuthUser = {
   id: string;
+  _id?: string;
   email: string;
   name?: string;
   role?: 'admin' | 'trainer' | 'member';
   memberType?: 'normal' | 'premium';
   onboardingCompleted?: boolean;
+  points?: number;
   authProvider: 'local' | 'google';
   isEmailVerified: boolean;
 };
